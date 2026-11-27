@@ -1,0 +1,12 @@
+[package]
+name = "sutra-engine"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+ropey.workspace = true
+zgui.workspace = true
+reactive_stores.workspace = true
+
+[lints]
+workspace = true

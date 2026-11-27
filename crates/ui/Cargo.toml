@@ -1,0 +1,11 @@
+[package]
+name = "sutra-ui"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+zgui.workspace = true
+sutra-engine.workspace = true
+
+[lints]
+workspace = true

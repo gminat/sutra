@@ -1,0 +1,13 @@
+[package]
+name = "sutra-typst"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+ropey.workspace = true
+typst.workspace = true
+jiff.workspace = true
+sutra-engine.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,34 @@
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+default-members = ["crates/sutra"]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+
+[workspace.dependencies]
+zgui = { version = "0.1.0", features = ["tokio"] }
+tokio = { version = "1", features = ["full"] }
+reactive_stores = "0.4"
+ropey = { version = "1.6", features = ["unicode_lines"] }
+jiff = "1"
+lasso = "0.7"
+typst = "0.15"
+typst-render = "0.15"
+typst-layout = "0.15"
+typst-library = "0.15"
+clap = { version = "4.6.10", features = ["derive"] }
+
+# Local
+sutra-engine = { path = "crates/engine" }
+sutra-ui = { path = "crates/ui" }
+
+[workspace.lints.clippy]
+cast_possible_truncation = "allow"
+disallowed_methods = "deny"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+pedantic = { level = "warn", priority = -1 }
+return_self_not_must_use = "allow"

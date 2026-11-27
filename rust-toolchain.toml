@@ -1,0 +1,11 @@
+[toolchain]
+channel = "nightly"
+components = [
+  "rustfmt",
+  "clippy",
+  "rust-src",
+  "rust-analyzer",
+  "llvm-tools-preview",
+  "miri",
+]
+profile = "minimal"
