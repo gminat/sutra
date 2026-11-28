@@ -1,24 +1,25 @@
 [workspace]
+default-members = ["crates/sutra"]
 members = ["crates/*"]
 resolver = "3"
-default-members = ["crates/sutra"]
 
 [workspace.package]
 edition = "2024"
 version = "0.1.0"
 
 [workspace.dependencies]
-zgui = { version = "0.1.0", features = ["tokio"] }
-tokio = { version = "1", features = ["full"] }
-reactive_stores = "0.4"
-ropey = { version = "1.6", features = ["unicode_lines"] }
+clap = { version = "4.6.10", features = ["derive"] }
 jiff = "1"
 lasso = "0.7"
+reactive_stores = "0.4"
+ropey = { version = "1.6", features = ["unicode_lines"] }
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
 typst = "0.15"
-typst-render = "0.15"
 typst-layout = "0.15"
 typst-library = "0.15"
-clap = { version = "4.6.10", features = ["derive"] }
+typst-render = "0.15"
+zgui = { version = "0.1.0", features = ["tokio"] }
 
 # Local
 sutra-engine = { path = "crates/engine" }

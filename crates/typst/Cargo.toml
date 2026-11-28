@@ -1,13 +1,14 @@
 [package]
-name = "sutra-typst"
 edition.workspace = true
+name = "sutra-typst"
 version.workspace = true
 
 [dependencies]
-ropey.workspace = true
-typst.workspace = true
 jiff.workspace = true
+ropey.workspace = true
 sutra-engine.workspace = true
+thiserror.workspace = true
+typst.workspace = true
 
 [lints]
 workspace = true

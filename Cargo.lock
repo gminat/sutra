@@ -4640,6 +4640,7 @@ dependencies = [
  "jiff",
  "ropey",
  "sutra-engine",
+ "thiserror 2.0.21",
  "typst",
 ]
 

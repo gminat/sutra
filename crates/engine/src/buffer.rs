@@ -1,6 +1,12 @@
 use ropey::{Rope, iter::Lines};
 use zgui::{prelude::Track, reactive::ArcTrigger};
 
+pub enum Mode {
+    Read,
+    Write,
+    Preview
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct Buffer {
     text: Rope,
