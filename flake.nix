@@ -65,7 +65,29 @@
                 bacon
               ]
               ++ lib.optionals stdenv.isDarwin [ libiconv ];
-            buildInputs = with pkgs; [ zstd ];
+            buildInputs =
+              with pkgs;
+              [ zstd ]
+              ++ lib.optionals stdenv.isLinux [
+                fontconfig
+                libxkbcommon
+                wayland
+              ];
+            LD_LIBRARY_PATH = pkgs.lib.optionalString pkgs.stdenv.isLinux (
+              pkgs.lib.makeLibraryPath (
+                with pkgs;
+                [
+                  wayland
+                  libxkbcommon
+                  vulkan-loader
+                  libGL
+                  xorg.libX11
+                  xorg.libXcursor
+                  xorg.libXi
+                  xorg.libXrandr
+                ]
+              )
+            );
             RUST_SRC_PATH = "${toolchain}/lib/rustlib/src/rust/library";
           };
         }
