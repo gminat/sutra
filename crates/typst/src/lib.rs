@@ -1,142 +1,273 @@
-use std::collections::HashMap;
+use std::{
+    collections::{HashMap, HashSet},
+    path::{Path, PathBuf},
+    sync::{Arc, Mutex, OnceLock},
+};
 
-use jiff::{Timestamp, tz::Offset};
-use ropey::iter::Lines;
-use sutra_engine::buffer::Mode;
+use jiff::{
+    Timestamp,
+    tz::{Offset, TimeZone},
+};
+use sutra_files::{Content, FilesSnapshot};
 use thiserror::Error;
 use typst::{
     Library, LibraryExt,
-    diag::{FileError, FileResult},
+    diag::{FileError, FileResult, SourceDiagnostic, Warned},
+    ecow::EcoVec,
     foundations::{Bytes, Datetime, Duration},
-    syntax::{FileId, PathError, RootedPath, Source, VirtualPath, VirtualRoot},
+    syntax::{FileId, PathError, RootedPath, Source, VirtualPath, VirtualRoot, VirtualizeError},
     text::{Font, FontBook},
     utils::LazyHash,
 };
+use typst_layout::PagedDocument;
+
+use sutra_engine::buffer::Mode;
+
+const DEFAULT_WIDTH: u32 = 600;
 
 #[derive(Debug, Error)]
 pub enum TypstError {
-    #[error("invalid file name: '{0}'")]
-    InvalidFileName(String),
     #[error("invalid path: '{0}'")]
     InvalidPath(#[from] PathError),
+    #[error("file is outside the vault: {0}")]
+    OutsideVault(#[from] VirtualizeError),
+    #[error("unknown file")]
+    UnknownFile,
+    #[error("files snapshot has no root")]
+    NoRoot,
+    #[error("compilation error")]
+    CompilationError(EcoVec<SourceDiagnostic>),
 }
 
 pub type Result<T> = std::result::Result<T, TypstError>;
 
-pub struct SutraWorld {
-    mode: Mode,
-    user_id: FileId,
-    wrapper_id: FileId,
-    offset: Offset,
-    sources: HashMap<FileId, Source>,
-    library: LazyHash<Library>,
-    font_book: LazyHash<FontBook>,
+pub struct Compiled {
+    pub doc: PagedDocument,
+    pub warnings: EcoVec<SourceDiagnostic>,
 }
 
-impl SutraWorld {
-    pub fn new(name: String, text: String, offset: Offset, mode: Mode) -> Result<SutraWorld> {
-        let user = virtual_source(name.clone(), text)?;
-        let wrapper = virtual_source("__wrapper.typ".into(), wrapper_text(name, 600))?;
+pub struct SharedResources {
+    library: LazyHash<Library>,
+    book: LazyHash<FontBook>,
+    fonts: Vec<Font>,
+    parsed: Mutex<HashMap<sutra_files::FileId, (u64, Source)>>,
+}
 
-        let user_id = user.id();
-        let wrapper_id = wrapper.id();
+pub type Shared = Arc<SharedResources>;
 
-        let mut sources = HashMap::new();
-        sources.insert(user_id, user);
-        sources.insert(wrapper_id, wrapper);
+impl SharedResources {
+    pub fn global() -> Shared {
+        let fonts: Vec<Font> = typst_assets::fonts()
+            .flat_map(|data| Font::iter(Bytes::new(data)))
+            .collect();
 
-        let lib = Library::builder().build();
-        let fonts = FontBook::new();
-
-        Ok(Self {
-            mode,
-            user_id,
-            wrapper_id,
-            sources,
-            offset,
-            library: LazyHash::new(lib),
-            font_book: LazyHash::new(fonts),
+        Arc::new(Self {
+            library: LazyHash::new(Library::builder().build()),
+            book: LazyHash::new(FontBook::from_fonts(&fonts)),
+            fonts,
+            parsed: Mutex::default(),
         })
     }
 }
 
-fn wrapper_text(main: String, w: u32) -> String {
-    format!("#set page(width: {w}pt, height: auto, margin: 0pt)\n#include \"{main}\"\n")
+pub struct SutraWorld {
+    shared: Shared,
+    files: Arc<FilesSnapshot>,
+    root: Arc<Path>,
+    user: sutra_files::FileId,
+    user_tid: FileId,
+    wrapper_id: FileId,
+    wrapper: Source,
+    mode: Mode,
+    width: u32,
+    timezone: TimeZone,
+    now: OnceLock<Timestamp>,
+    deps: Mutex<Deps>,
 }
 
-fn virtual_source(name: String, text: String) -> Result<Source> {
-    let id = FileId::new(RootedPath::new(
-        VirtualRoot::Project,
-        VirtualPath::new(name)?,
-    ));
-    Ok(Source::new(id, text))
+#[derive(Default)]
+struct Deps {
+    files: HashMap<sutra_files::FileId, u64>,
+    missing: HashSet<PathBuf>,
 }
 
-impl typst::World for SutraWorld {
-    #[doc = " The standard library."]
-    #[doc = ""]
-    #[doc = " Can be created through `Library::build()`."]
-    fn library(&self) -> &LazyHash<Library> {
-        &self.library
+impl SutraWorld {
+    pub fn new(
+        shared: Shared,
+        files: Arc<FilesSnapshot>,
+        user: sutra_files::FileId,
+        timezone: TimeZone,
+        mode: Mode,
+    ) -> Result<Self> {
+        let root = files.root().cloned().ok_or(TypstError::NoRoot)?;
+        let user_tid = typst_id(&root, &files, user)?;
+
+        let wrapper_id = FileId::unique(RootedPath::new(
+            VirtualRoot::Project,
+            VirtualPath::new("/__sutra_wrapper.typ")?,
+        ));
+        let wrapper = Source::new(wrapper_id, wrapper_text(user_tid, DEFAULT_WIDTH));
+
+        Ok(Self {
+            shared,
+            files,
+            root,
+            user,
+            user_tid,
+            wrapper_id,
+            wrapper,
+            mode,
+            width: DEFAULT_WIDTH,
+            timezone,
+            now: OnceLock::new(),
+            deps: Mutex::new(Deps::default()),
+        })
     }
 
-    #[doc = " Metadata about all known fonts."]
-    fn book(&self) -> &LazyHash<FontBook> {
-        &self.font_book
+    pub fn set_files(&mut self, files: Arc<FilesSnapshot>) -> Result<()> {
+        let tid = typst_id(&self.root, &files, self.user)?;
+        self.files = files;
+        if tid != self.user_tid {
+            self.user_tid = tid;
+            self.rewrite_wrapper();
+        }
+        Ok(())
     }
 
-    #[doc = " Get the file id of the main source file."]
-    fn main(&self) -> FileId {
-        if matches!(self.mode, Mode::Preview) {
-            self.wrapper_id
-        } else {
-            self.user_id
+    pub fn is_stale(&self, snap: &FilesSnapshot) -> bool {
+        let deps = self.deps.lock().unwrap();
+        if deps.files.is_empty() && deps.missing.is_empty() {
+            return true;
+        }
+        deps.files
+            .iter()
+            .any(|(id, rev)| snap.rev_of(*id) != Some(*rev))
+            || deps.missing.iter().any(|p| snap.id_of(p).is_some())
+    }
+
+    pub fn set_mode(&mut self, mode: Mode) {
+        self.mode = mode;
+    }
+
+    pub fn set_width(&mut self, width: u32) {
+        if width != self.width {
+            self.width = width;
+            self.rewrite_wrapper();
         }
     }
 
-    #[doc = " Try to access the specified file location as a source file."]
+    pub fn set_timezone(&mut self, timezone: TimeZone) {
+        self.timezone = timezone;
+    }
+
+    pub fn compile(&mut self) -> Result<Compiled> {
+        self.now = OnceLock::new();
+        *self.deps.lock().unwrap() = Deps::default();
+
+        let Warned { output, warnings } = typst::compile::<PagedDocument>(&*self);
+        comemo::evict(10);
+
+        output
+            .map(|doc| Compiled { doc, warnings })
+            .map_err(TypstError::CompilationError)
+    }
+
+    fn rewrite_wrapper(&mut self) {
+        self.wrapper
+            .replace(&wrapper_text(self.user_tid, self.width));
+    }
+
+    fn lookup(&self, id: FileId) -> FileResult<(sutra_files::FileId, &sutra_files::File)> {
+        if *id.root() != VirtualRoot::Project {
+            return Err(FileError::NotFound(id.vpath().get_without_slash().into()));
+        }
+        let path = id.vpath().realize(&self.root).map_err(FileError::Realize)?;
+
+        let found = self
+            .files
+            .id_of(&path)
+            .and_then(|our| self.files.get(our).map(|f| (our, f)));
+
+        let mut deps = self.deps.lock().unwrap();
+        if let Some((our, file)) = found {
+            deps.files.insert(our, file.rev);
+            Ok((our, file))
+        } else {
+            deps.missing.insert(path.clone());
+            Err(FileError::NotFound(path))
+        }
+    }
+}
+
+impl typst::World for SutraWorld {
+    fn library(&self) -> &LazyHash<Library> {
+        &self.shared.library
+    }
+
+    fn book(&self) -> &LazyHash<FontBook> {
+        &self.shared.book
+    }
+
+    fn main(&self) -> FileId {
+        match self.mode {
+            Mode::Preview => self.wrapper_id,
+            _ => self.user_tid,
+        }
+    }
+
     fn source(&self, id: FileId) -> FileResult<Source> {
-        self.sources
-            .get(&id)
-            .cloned()
-            .ok_or_else(|| FileError::NotFound(id.vpath().get_without_slash().into()))
+        if id == self.wrapper_id {
+            return Ok(self.wrapper.clone());
+        }
+        let (our, file) = self.lookup(id)?;
+
+        let mut parsed = self.shared.parsed.lock().unwrap();
+        if let Some((rev, src)) = parsed.get(&our)
+            && *rev == file.rev
+            && src.id() == id
+        {
+            return Ok(src.clone());
+        }
+
+        let text = match &file.content {
+            Content::Buffer(rope) => rope.to_string(),
+            Content::Disk(bytes) => std::str::from_utf8(bytes)
+                .map_err(|_| FileError::InvalidUtf8)?
+                .to_owned(),
+        };
+
+        let src = match parsed.remove(&our) {
+            Some((_, mut src)) if src.id() == id => {
+                src.replace(&text);
+                src
+            }
+            _ => Source::new(id, text),
+        };
+        parsed.insert(our, (file.rev, src.clone()));
+        Ok(src)
     }
 
-    #[doc = " Try to access the specified file."]
-    #[doc = ""]
-    #[doc = " For file locations for which [`source`](Self::source) succeeds, this"]
-    #[doc = " should also succeed. The [`Bytes`] can be cheaply created as a view into"]
-    #[doc = " an existing [`Source`] through [`Bytes::from_string`]."]
     fn file(&self, id: FileId) -> FileResult<Bytes> {
-        let source = self.source(id)?;
-        Ok(Bytes::from_string(source))
+        if id == self.wrapper_id {
+            return Ok(Bytes::from_string(self.wrapper.clone()));
+        }
+        let (_, file) = self.lookup(id)?;
+        Ok(match &file.content {
+            Content::Disk(bytes) => Bytes::new(bytes.clone()),
+            Content::Buffer(rope) => Bytes::from_string(rope.to_string()),
+        })
     }
 
-    #[doc = " Try to access the font with the given index in the font book."]
-    #[doc = ""]
-    #[doc = " Note that the index is not guaranteed to be in bounds of the font book"]
-    #[doc = " returned by this world\'s `book()` function. This is the case because"]
-    #[doc = " this function may be invoked with indices from an outdated or different"]
-    #[doc = " font book during incremental compilation validation."]
     fn font(&self, index: usize) -> Option<Font> {
-        None
+        self.shared.fonts.get(index).cloned()
     }
 
-    #[doc = " Get the current date."]
-    #[doc = ""]
-    #[doc = " If no offset is specified, the local date should be chosen. Otherwise,"]
-    #[doc = " the UTC date should be chosen with the corresponding offset."]
-    #[doc = ""]
-    #[doc = " If this function returns `None`, Typst\'s `datetime` function will"]
-    #[doc = " return an error."]
     fn today(&self, offset: Option<Duration>) -> Option<Datetime> {
-        let now = Timestamp::now();
+        let now = *self.now.get_or_init(Timestamp::now);
 
         let off = match offset {
-            None => self.offset,
-            Some(h) => {
-                Offset::from_hours(h.hours() as i8).expect("jiff generated invalid timezone offset")
-            }
+            None => self.timezone.to_offset(now),
+            Some(d) => Offset::from_seconds(d.seconds() as i32).ok()?,
         };
 
         let date = off.to_datetime(now).date();
@@ -146,4 +277,19 @@ impl typst::World for SutraWorld {
             date.day().cast_unsigned(),
         )
     }
+}
+
+fn typst_id(root: &Path, files: &FilesSnapshot, user: sutra_files::FileId) -> Result<FileId> {
+    let file = files.get(user).ok_or(TypstError::UnknownFile)?;
+    let vpath = VirtualPath::virtualize(root, &file.path)?;
+    Ok(FileId::new(RootedPath::new(VirtualRoot::Project, vpath)))
+}
+
+fn wrapper_text(user: FileId, width: u32) -> String {
+    let path = user
+        .vpath()
+        .get_with_slash()
+        .replace('\\', "\\\\")
+        .replace('"', "\\\"");
+    format!("#set page(width: {width}pt, height: auto, margin: 0pt)\n#include \"{path}\"\n")
 }

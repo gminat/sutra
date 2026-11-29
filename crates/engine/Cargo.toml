@@ -1,12 +1,16 @@
 [package]
-name = "sutra-engine"
 edition.workspace = true
+name = "sutra-engine"
 version.workspace = true
 
 [dependencies]
-ropey.workspace = true
-zgui.workspace = true
+jiff.workspace = true
+lasso.workspace = true
 reactive_stores.workspace = true
+ropey.workspace = true
+sutra-files.workspace = true
+thiserror.workspace = true
+zgui.workspace = true
 
 [lints]
 workspace = true

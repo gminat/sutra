@@ -4,11 +4,16 @@ name = "sutra-typst"
 version.workspace = true
 
 [dependencies]
+comemo.workspace = true
 jiff.workspace = true
 ropey.workspace = true
 sutra-engine.workspace = true
+sutra-files.workspace = true
 thiserror.workspace = true
 typst.workspace = true
+typst-assets.workspace = true
+typst-layout.workspace = true
+typst-render.workspace = true
 
 [lints]
 workspace = true

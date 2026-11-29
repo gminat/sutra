@@ -1,11 +1,17 @@
 [package]
-name = "sutra-ui"
 edition.workspace = true
+name = "sutra-ui"
 version.workspace = true
 
 [dependencies]
-zgui.workspace = true
+futures.workspace = true
+jiff.workspace = true
+ropey.workspace = true
 sutra-engine.workspace = true
+sutra-files.workspace = true
+sutra-typst.workspace = true
+tokio.workspace = true
+zgui.workspace = true
 
 [lints]
 workspace = true

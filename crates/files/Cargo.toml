@@ -1,0 +1,19 @@
+[package]
+edition.workspace = true
+name = "sutra-files"
+version.workspace = true
+
+[dependencies]
+arc-swap.workspace = true
+bytes.workspace = true
+fxhash.workspace = true
+imbl.workspace = true
+lasso.workspace = true
+notify.workspace = true
+ropey.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+walkdir.workspace = true
+
+[lints]
+workspace = true

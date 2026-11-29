@@ -1,21 +1,19 @@
-use std::path::PathBuf;
+use std::{collections::HashMap, path::PathBuf};
 
 use clap::Parser;
-use sutra_engine::Workspace;
-use sutra_ui::UiResult;
-use zgui::prelude::*;
+use sutra_engine::{Workspace, settings::SutraSettings};
 
 #[derive(Parser)]
 pub struct Cli {
-    path: Option<PathBuf>,
+    path: PathBuf,
 }
 
-pub fn main() -> UiResult<()> {
+pub fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let _tokio = zgui::tokio::install()?;
+
     let cli = Cli::parse();
-    let workspace = if let Some(path) = cli.path {
-        Workspace::of(&path)
-    } else {
-        Workspace::default()
-    };
-    sutra_ui::launch(workspace)
+    let workspace = Workspace::new(cli.path, SutraSettings::default());
+
+    sutra_ui::launch(workspace)?;
+    Ok(())
 }

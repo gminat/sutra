@@ -1,23 +1,29 @@
 pub mod buffer;
+pub mod settings;
 
-use std::{collections::HashMap, path::Path};
+use std::{collections::HashMap, path::PathBuf};
 
-use crate::buffer::Buffer;
+use crate::{buffer::Mode, settings::SutraSettings};
 use reactive_stores::Store;
+use sutra_files::FileId;
+use thiserror::Error;
 
-#[derive(Clone, Debug, Default, Store)]
+#[derive(Clone, Debug, Store)]
 pub struct Workspace {
-    panes: HashMap<PaneId, Pane>,
+    pub root: PathBuf,
+    pub panes: HashMap<PaneId, Pane>,
     active_pane: Option<PaneId>,
+    pub settings: SutraSettings,
 }
 
 impl Workspace {
-    pub fn of(path: &Path) -> Workspace {
-        let mut workspace = Workspace::default();
-        if !path.is_dir() {
-            workspace.add_pane(Pane::open(path));
+    pub fn new(root: PathBuf, settings: SutraSettings) -> Self {
+        Workspace {
+            root,
+            settings,
+            active_pane: None,
+            panes: HashMap::new(),
         }
-        workspace
     }
 
     pub fn add_pane(&mut self, pane: Pane) -> PaneId {
@@ -29,15 +35,24 @@ impl Workspace {
 
 type PaneId = u32;
 
-#[derive(Clone, Debug, Default, Store)]
+#[derive(Clone, Debug, Store)]
 pub struct Pane {
-    buffer: Buffer,
+    doc: Doc,
 }
 
-impl Pane {
-    pub fn open(path: &Path) -> Pane {
-        let text = std::fs::read_to_string(path).unwrap();
-        let buffer = Buffer::new(&text);
-        Pane { buffer }
-    }
+impl Pane {}
+
+#[derive(Clone, Debug, Store)]
+pub struct Doc {
+    pub file_id: FileId,
+    pub name: String,
+    pub mode: Mode,
+}
+
+pub type Result<T> = std::result::Result<T, SutraError>;
+
+#[derive(Debug, Error)]
+pub enum SutraError {
+    #[error("i/o error: {0}")]
+    Io(#[from] std::io::Error),
 }
