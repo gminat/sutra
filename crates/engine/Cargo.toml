@@ -4,13 +4,8 @@ name = "sutra-engine"
 version.workspace = true
 
 [dependencies]
-jiff.workspace = true
-lasso.workspace = true
-reactive_stores.workspace = true
 ropey.workspace = true
-sutra-files.workspace = true
-thiserror.workspace = true
-zgui.workspace = true
+strum.workspace = true
 
 [lints]
 workspace = true

@@ -7,9 +7,11 @@ version.workspace = true
 futures.workspace = true
 jiff.workspace = true
 ropey.workspace = true
+sutra-core.workspace = true
 sutra-engine.workspace = true
 sutra-files.workspace = true
 sutra-typst.workspace = true
+sutra-zurich.workspace = true
 tokio.workspace = true
 zgui.workspace = true
 

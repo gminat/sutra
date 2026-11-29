@@ -5,7 +5,7 @@ use sutra_files::{FileId, Files, FilesSnapshot};
 use sutra_typst::{Compiled, Shared, SutraWorld};
 use tokio::sync::watch;
 
-use sutra_engine::buffer::Mode;
+use sutra_core::buffer::ViewMode;
 use zgui::reactive::ReadSignal;
 
 const DEBOUNCE: Duration = Duration::from_millis(30);
@@ -18,7 +18,7 @@ pub struct FilesCtx {
 
 #[derive(Clone, PartialEq)]
 pub struct TypstSettings {
-    pub mode: Mode,
+    pub mode: ViewMode,
     pub width: u32,
     pub timezone: TimeZone,
 }
@@ -36,7 +36,7 @@ pub type Output = Option<Arc<CompileResult>>;
 pub struct Compiler(watch::Sender<TypstSettings>);
 
 impl Compiler {
-    pub fn set_mode(&self, mode: Mode) {
+    pub fn set_mode(&self, mode: ViewMode) {
         self.0
             .send_if_modified(|s| std::mem::replace(&mut s.mode, mode) != mode);
     }

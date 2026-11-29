@@ -89,6 +89,10 @@ impl FilesSnapshot {
         self.by_path.get(path).copied()
     }
 
+    pub fn iter(&self) -> impl Iterator<Item = (FileId, &File)> {
+        self.by_id.iter().map(|(id, f)| (*id, f))
+    }
+
     pub fn rev_of(&self, id: FileId) -> Option<u64> {
         self.by_id.get(&id).map(|f| f.rev)
     }
@@ -159,6 +163,18 @@ impl FilesSnapshot {
             changed |= self.apply(&ev);
         }
         changed
+    }
+
+    pub fn open(&mut self, id: FileId) -> Option<Rope> {
+        let f = self.by_id.get_mut(&id)?;
+        match &f.content {
+            Content::Buffer(rope) => Some(rope.clone()),
+            Content::Disk(bytes) => {
+                let rope = Rope::from_str(std::str::from_utf8(bytes).ok()?);
+                f.content = Content::Buffer(rope.clone());
+                Some(rope)
+            }
+        }
     }
 
     fn apply(&mut self, ev: &Event) -> bool {
@@ -367,6 +383,15 @@ impl Files {
             tx,
             _watcher: watcher,
         })
+    }
+
+    pub fn open(&self, id: FileId) -> Option<Rope> {
+        let mut out = None;
+        self.tx.send_if_modified(|snap| {
+            out = Arc::make_mut(snap).open(id);
+            false
+        });
+        out
     }
 
     pub fn subscribe(&self) -> watch::Receiver<Arc<FilesSnapshot>> {

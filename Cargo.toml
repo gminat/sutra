@@ -12,6 +12,11 @@ arc-swap = "1.9"
 bytes = "1.12"
 clap = { version = "4.6.10", features = ["derive"] }
 comemo = "0.5"
+cstree = { version = "0.14", features = [
+    "derive",
+    "lasso",
+    "multi_threaded_interning",
+] }
 futures = "0.3"
 fxhash = "0.2"
 imbl = "7"
@@ -20,6 +25,8 @@ lasso = "0.7"
 notify = "9"
 reactive_stores = "0.4"
 ropey = { version = "1.6", features = ["unicode_lines"] }
+strum = { version = "0.28", features = ["derive"] }
+text-size = "1.1"
 thiserror = "2"
 tokio = { version = "1", features = ["full"] }
 typst = "0.15"
@@ -31,10 +38,12 @@ walkdir = "2.5"
 zgui = { version = "0.1.0", features = ["tokio"] }
 
 # Local
+sutra-core = { path = "crates/core" }
 sutra-engine = { path = "crates/engine" }
 sutra-files = { path = "crates/files" }
 sutra-typst = { path = "crates/typst" }
 sutra-ui = { path = "crates/ui" }
+sutra-zurich = { path = "crates/zurich" }
 
 [workspace.lints.clippy]
 cast_possible_truncation = "allow"

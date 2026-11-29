@@ -7,7 +7,7 @@ version.workspace = true
 zgui.workspace = true
 ropey.workspace = true
 clap.workspace = true
-sutra-engine.workspace = true
+sutra-core.workspace = true
 sutra-ui.workspace = true
 
 [lints]

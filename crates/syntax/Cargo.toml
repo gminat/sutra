@@ -1,0 +1,12 @@
+[package]
+edition.workspace = true
+name = "sutra-syntax"
+version.workspace = true
+
+[dependencies]
+cstree.workspace = true
+sutra-engine.workspace = true
+sutra-zurich.workspace = true
+
+[lints]
+workspace = true

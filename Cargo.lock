@@ -1111,6 +1111,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "cstree"
+version = "0.14.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "06cb7daab41fe0fd49e9482eb456fb6e49c2fb64843cd824721befeda0059264"
+dependencies = [
+ "cstree_derive",
+ "hashbrown 0.17.2",
+ "indexmap",
+ "lasso",
+ "parking_lot",
+ "rustc-hash 2.1.3",
+ "text-size",
+ "triomphe",
+]
+
+[[package]]
+name = "cstree_derive"
+version = "0.14.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3ef4cfdc000ad5eaafb304c599ab87894258acb2a508d2a805213322b18e3be3"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
 name = "csv"
 version = "1.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1169,6 +1196,20 @@ dependencies = [
  "darling_core",
  "quote",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "dashmap"
+version = "6.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e6361d5c062261c78a176addb82d4c821ae42bed6089de0e12603cd25de2059c"
+dependencies = [
+ "cfg-if",
+ "crossbeam-utils",
+ "hashbrown 0.14.5",
+ "lock_api",
+ "once_cell",
+ "parking_lot_core",
 ]
 
 [[package]]
@@ -2605,6 +2646,7 @@ version = "0.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6e14eda50a3494b3bf7b9ce51c52434a761e383d7238ce1dd5dcec2fbc13e9fb"
 dependencies = [
+ "dashmap",
  "hashbrown 0.14.5",
 ]
 
@@ -4652,6 +4694,9 @@ name = "strum"
 version = "0.28.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9628de9b8791db39ceda2b119bbe13134770b56c138ec1d3af810d045c04f9bd"
+dependencies = [
+ "strum_macros 0.28.0",
+]
 
 [[package]]
 name = "strum_macros"
@@ -4822,13 +4867,13 @@ version = "0.1.0"
 dependencies = [
  "clap",
  "ropey",
- "sutra-engine",
+ "sutra-core",
  "sutra-ui",
  "zgui",
 ]
 
 [[package]]
-name = "sutra-engine"
+name = "sutra-core"
 version = "0.1.0"
 dependencies = [
  "jiff",
@@ -4838,6 +4883,14 @@ dependencies = [
  "sutra-files",
  "thiserror 2.0.21",
  "zgui",
+]
+
+[[package]]
+name = "sutra-engine"
+version = "0.1.0"
+dependencies = [
+ "ropey",
+ "strum 0.28.0",
 ]
 
 [[package]]
@@ -4857,13 +4910,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "sutra-syntax"
+version = "0.1.0"
+dependencies = [
+ "cstree",
+ "sutra-engine",
+ "sutra-zurich",
+]
+
+[[package]]
 name = "sutra-typst"
 version = "0.1.0"
 dependencies = [
  "comemo",
  "jiff",
  "ropey",
- "sutra-engine",
+ "sutra-core",
  "sutra-files",
  "thiserror 2.0.21",
  "typst",
@@ -4879,10 +4941,23 @@ dependencies = [
  "futures",
  "jiff",
  "ropey",
+ "sutra-core",
  "sutra-engine",
  "sutra-files",
  "sutra-typst",
+ "sutra-zurich",
  "tokio",
+ "zgui",
+]
+
+[[package]]
+name = "sutra-zurich"
+version = "0.1.0"
+dependencies = [
+ "cstree",
+ "ropey",
+ "sutra-engine",
+ "text-size",
  "zgui",
 ]
 
@@ -4999,6 +5074,12 @@ checksum = "06794f8f6c5c898b3275aebefa6b8a1cb24cd2c6c79397ab15774837a0bc5755"
 dependencies = [
  "winapi-util",
 ]
+
+[[package]]
+name = "text-size"
+version = "1.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f18aa187839b2bdb1ad2fa35ead8c4c2976b64e4363c386d45ac0f7ee85c9233"
 
 [[package]]
 name = "thin-vec"
@@ -5321,6 +5402,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "db97caf9d906fbde555dd62fa95ddba9eecfd14cb388e4f491a66d74cd5fb79a"
 dependencies = [
  "once_cell",
+]
+
+[[package]]
+name = "triomphe"
+version = "0.1.17"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0d15f4f5898bcfc5d8a8e45ed30b2f108d710c1a2e5489dbf80e078f707181bc"
+dependencies = [
+ "stable_deref_trait",
 ]
 
 [[package]]

@@ -2,7 +2,7 @@ use ropey::{Rope, iter::Lines};
 use zgui::{prelude::Track, reactive::ArcTrigger};
 
 #[derive(Clone, Debug, Copy, PartialEq, Eq, Default)]
-pub enum Mode {
+pub enum ViewMode {
     Read,
     Write,
     #[default]

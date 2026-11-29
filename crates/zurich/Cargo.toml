@@ -1,0 +1,14 @@
+[package]
+edition.workspace = true
+name = "sutra-zurich"
+version.workspace = true
+
+[dependencies]
+cstree.workspace = true
+ropey.workspace = true
+sutra-engine.workspace = true
+text-size.workspace = true
+zgui.workspace = true
+
+[lints]
+workspace = true

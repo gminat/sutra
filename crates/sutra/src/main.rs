@@ -1,7 +1,7 @@
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use clap::Parser;
-use sutra_engine::{Workspace, settings::SutraSettings};
+use sutra_core::{Workspace, settings::SutraSettings};
 
 #[derive(Parser)]
 pub struct Cli {

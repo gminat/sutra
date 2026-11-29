@@ -21,7 +21,7 @@ use typst::{
 };
 use typst_layout::PagedDocument;
 
-use sutra_engine::buffer::Mode;
+use sutra_core::buffer::ViewMode;
 
 const DEFAULT_WIDTH: u32 = 600;
 
@@ -78,7 +78,7 @@ pub struct SutraWorld {
     user_tid: FileId,
     wrapper_id: FileId,
     wrapper: Source,
-    mode: Mode,
+    mode: ViewMode,
     width: u32,
     timezone: TimeZone,
     now: OnceLock<Timestamp>,
@@ -97,7 +97,7 @@ impl SutraWorld {
         files: Arc<FilesSnapshot>,
         user: sutra_files::FileId,
         timezone: TimeZone,
-        mode: Mode,
+        mode: ViewMode,
     ) -> Result<Self> {
         let root = files.root().cloned().ok_or(TypstError::NoRoot)?;
         let user_tid = typst_id(&root, &files, user)?;
@@ -145,7 +145,7 @@ impl SutraWorld {
             || deps.missing.iter().any(|p| snap.id_of(p).is_some())
     }
 
-    pub fn set_mode(&mut self, mode: Mode) {
+    pub fn set_mode(&mut self, mode: ViewMode) {
         self.mode = mode;
     }
 
@@ -210,7 +210,7 @@ impl typst::World for SutraWorld {
 
     fn main(&self) -> FileId {
         match self.mode {
-            Mode::Preview => self.wrapper_id,
+            ViewMode::Preview => self.wrapper_id,
             _ => self.user_tid,
         }
     }
