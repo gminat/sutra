@@ -7,10 +7,11 @@ use cstree::{
     syntax::{ResolvedNode, SyntaxNode},
 };
 
+use sutra_engine::{Buffer, EditMode};
 use sutra_zurich::{
-    lexeme::Grammar,
-    ropey::{Rope, RopeSlice},
+    deco::Decorations, lexeme::Grammar, ropey::{Rope, RopeSlice},
 };
+use text_size::TextRange;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Style {
@@ -117,4 +118,20 @@ fn classify(c: char) -> SyntaxKind {
         c if c.is_whitespace() => SyntaxKind::Whitespace,
         _ => SyntaxKind::Text,
     }
+}
+
+pub fn visible_decorations(buffer: &Buffer) -> Decorations<BufferGrammar> {
+    let sel = buffer.selection();
+    let mode = buffer.mode;
+    let mut all = Decorations::default();
+    for cursor in sel.cursors() {
+        let start = (cursor.head.min(cursor.anchor) as u32).into();
+        let end = (cursor.head.max(cursor.anchor) as u32).into();
+        if matches!(mode, EditMode::Insert) {
+            all.add(TextRange::new(start, end), Style::Cursor);
+            continue;
+        }
+        all.add(TextRange::new(start, end), Style::Selection);
+    }
+    all
 }

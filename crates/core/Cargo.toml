@@ -9,6 +9,7 @@ lasso.workspace = true
 reactive_stores.workspace = true
 ropey.workspace = true
 sutra-files.workspace = true
+sutra-engine.workspace = true
 thiserror.workspace = true
 zgui.workspace = true
 

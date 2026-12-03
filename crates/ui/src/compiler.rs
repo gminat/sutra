@@ -1,11 +1,11 @@
 use std::{sync::Arc, thread, time::Duration};
 
 use jiff::tz::TimeZone;
+use sutra_core::ViewMode;
 use sutra_files::{FileId, Files, FilesSnapshot};
 use sutra_typst::{Compiled, Shared, SutraWorld};
 use tokio::sync::watch;
 
-use sutra_core::buffer::ViewMode;
 use zgui::reactive::ReadSignal;
 
 const DEBOUNCE: Duration = Duration::from_millis(30);

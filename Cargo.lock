@@ -4880,6 +4880,7 @@ dependencies = [
  "lasso",
  "reactive_stores",
  "ropey",
+ "sutra-engine",
  "sutra-files",
  "thiserror 2.0.21",
  "zgui",
@@ -4916,6 +4917,7 @@ dependencies = [
  "cstree",
  "sutra-engine",
  "sutra-zurich",
+ "text-size",
 ]
 
 [[package]]

@@ -1,9 +1,8 @@
-pub mod buffer;
 pub mod settings;
 
 use std::{collections::HashMap, path::PathBuf};
 
-use crate::{buffer::ViewMode, settings::SutraSettings};
+use crate::settings::SutraSettings;
 use reactive_stores::Store;
 use sutra_files::FileId;
 use thiserror::Error;
@@ -45,6 +44,14 @@ pub enum Pane {
 }
 
 impl Pane {}
+
+#[derive(Clone, Debug, Copy, PartialEq, Eq, Default)]
+pub enum ViewMode {
+    Read,
+    Write,
+    #[default]
+    Preview,
+}
 
 #[derive(Clone, Debug, Store)]
 pub struct Document {

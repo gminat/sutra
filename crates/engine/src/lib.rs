@@ -62,7 +62,7 @@ impl Buffer {
     }
 
     pub fn index_of(&self, line: usize, col: usize) -> usize {
-        let offset = self.text.line_to_char(line);
+        let offset = self.text.line_to_byte(line);
         offset + col
     }
 
@@ -136,7 +136,7 @@ impl Changes {
             match operation {
                 Operation::Insert(str) => {
                     content.insert(pos, str);
-                    pos += str.chars().count();
+                    pos += str.len();
                 }
                 Operation::Keep(u) => {
                     pos += u;
@@ -156,7 +156,7 @@ pub struct Transaction {
 
 impl Transaction {
     pub fn change(doc: &Rope, changes: impl Iterator<Item = Change>) -> Self {
-        let len = doc.len_chars();
+        let len = doc.len_bytes();
         let mut ops = Vec::new();
         let mut pos = 0;
 

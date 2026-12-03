@@ -5,6 +5,7 @@ version.workspace = true
 
 [dependencies]
 cstree.workspace = true
+text-size.workspace = true
 sutra-engine.workspace = true
 sutra-zurich.workspace = true
 

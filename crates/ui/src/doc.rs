@@ -11,7 +11,7 @@ use crate::{
 #[component]
 pub fn Document(doc: Document) -> impl IntoView {
     let ws: Ws = expect_context();
-    let FilesCtx { files, snapshot } = expect_context();
+    let FilesCtx { files, .. } = expect_context();
     let shared: Shared = expect_context();
 
     let (compiler, out_rx) = start_compiler(
@@ -32,14 +32,6 @@ pub fn Document(doc: Document) -> impl IntoView {
     };
     let model = Model::new(initial);
     let compiled = watch_signal(out_rx);
-
-    let updating = RenderEffect::new(move |prev: Option<()>| {
-        let rope = model.rope();
-        if prev.is_some() {
-            files.update(|s| s.set_buffer(doc.file_id, rope));
-        }
-    });
-    on_cleanup_local(move || drop(updating));
 
     AnyView::new(view! {
         Zurich(model)

@@ -8,6 +8,7 @@ use jiff::{
     Timestamp,
     tz::{Offset, TimeZone},
 };
+use sutra_core::ViewMode;
 use sutra_files::{Content, FilesSnapshot};
 use thiserror::Error;
 use typst::{
@@ -20,8 +21,6 @@ use typst::{
     utils::LazyHash,
 };
 use typst_layout::PagedDocument;
-
-use sutra_core::buffer::ViewMode;
 
 const DEFAULT_WIDTH: u32 = 600;
 

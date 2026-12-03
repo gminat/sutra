@@ -1,19 +1,27 @@
 use text_size::TextRange;
 
-use crate::lexeme::{Lexeme, Line, Grammar};
+use crate::lexeme::{Grammar, Lexeme, Line};
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Decoration<T : Grammar> {
+pub struct Decoration<T: Grammar> {
     pub range: TextRange,
     pub style: T::Style,
 }
 
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct Decorations<T : Grammar> {
+#[derive(Debug, Clone, PartialEq)]
+pub struct Decorations<T: Grammar> {
     items: Vec<Decoration<T>>,
 }
 
-impl<T : Grammar> Decorations<T> {
+impl<T: Grammar> Default for Decorations<T> {
+    fn default() -> Self {
+        Self {
+            items: Vec::default(),
+        }
+    }
+}
+
+impl<T: Grammar> Decorations<T> {
     pub fn add(&mut self, range: TextRange, style: T::Style) {
         if !range.is_empty() {
             self.items.push(Decoration { range, style });
@@ -47,7 +55,7 @@ impl<T : Grammar> Decorations<T> {
     }
 }
 
-pub fn decorate<T : Grammar>(lines: &[Line<T>], decos: &Decorations<T>) -> Vec<Line<T>> {
+pub fn decorate<T: Grammar>(lines: &[Line<T>], decos: &Decorations<T>) -> Vec<Line<T>> {
     lines
         .iter()
         .map(|line| Line {
@@ -62,7 +70,7 @@ pub fn decorate<T : Grammar>(lines: &[Line<T>], decos: &Decorations<T>) -> Vec<L
         .collect()
 }
 
-fn split_piece<T : Grammar>(p: &Lexeme<T>, decos: &Decorations<T>) -> Vec<Lexeme<T>> {
+fn split_piece<T: Grammar>(p: &Lexeme<T>, decos: &Decorations<T>) -> Vec<Lexeme<T>> {
     let end = p.start + p.text.len() as u32;
     let mut cuts = vec![p.start, end];
     for d in &decos.items {
