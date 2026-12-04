@@ -4,7 +4,6 @@ name = "sutra-files"
 version.workspace = true
 
 [dependencies]
-arc-swap.workspace = true
 bytes.workspace = true
 fxhash.workspace = true
 imbl.workspace = true

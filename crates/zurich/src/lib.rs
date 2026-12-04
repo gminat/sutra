@@ -2,6 +2,8 @@ use ropey::Rope;
 use sutra_engine::{Buffer, Transaction};
 use zgui::prelude::*;
 
+use crate::events::Change;
+
 pub mod deco;
 pub mod lexeme;
 pub mod ui;
@@ -9,9 +11,9 @@ pub mod ui;
 pub extern crate cstree;
 pub extern crate ropey;
 
-#[derive(Clone, Copy)]
 pub struct Model {
-    buf: StoredValue<Buffer>,
+    pub(crate) buf: StoredValue<Buffer>,
+    on_change: Box<dyn Fn(Change) + Send + Sync>,
     text_rev: Trigger,
     sel_rev: Trigger,
 }
@@ -20,9 +22,14 @@ impl Model {
     pub fn new(rope: Rope) -> Self {
         Self {
             buf: StoredValue::new(Buffer::from_rope(rope)),
+            on_change: Box::new(|_| {}),
             text_rev: Trigger::new(),
             sel_rev: Trigger::new(),
         }
+    }
+
+    pub fn on_change(&mut self, f: impl Fn(Change) + Send + Sync + 'static) {
+        self.on_change = Box::new(f);
     }
 
     pub fn rope(&self) -> Rope {

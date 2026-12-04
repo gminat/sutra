@@ -1,16 +1,30 @@
 use std::fmt::Display;
 
-use ropey::{Rope, iter::Lines};
+use ropey::{LineType, Rope, RopeSlice, iter::Lines};
 
 use crate::cursor::{Cursor, Selection};
 
 pub mod cursor;
 
-#[derive(Default, Clone, Debug)]
+pub extern crate ropey;
+
+#[derive(Clone, Debug)]
 pub struct Buffer {
     text: Rope,
     pub selection: Selection,
     pub mode: EditMode,
+    pub line_type: LineType,
+}
+
+impl Default for Buffer {
+    fn default() -> Self {
+        Self {
+            text: Default::default(),
+            selection: Default::default(),
+            mode: Default::default(),
+            line_type: LineType::LF_CR,
+        }
+    }
 }
 
 impl Buffer {
@@ -38,15 +52,23 @@ impl Buffer {
     }
 
     pub fn lines(&self) -> Lines<'_> {
-        self.text.lines()
+        self.text.lines(self.line_type)
+    }
+
+    /// Removes the trailing line break of `line`, as `self.line_type` defines it.
+    pub fn trim_line<'a>(&self, line: RopeSlice<'a>) -> RopeSlice<'a> {
+        match line.trailing_line_break_idx(self.line_type) {
+            Some(idx) => line.slice(..idx),
+            None => line,
+        }
     }
 
     pub fn num_lines(&self) -> usize {
-        self.text.len_lines()
+        self.text.len_lines(self.line_type)
     }
 
     pub fn num_chars(&self) -> usize {
-        self.text.len_chars()
+        self.text.chars().count()
     }
 
     pub fn content_equals(&self, t: &str) -> bool {
@@ -62,7 +84,7 @@ impl Buffer {
     }
 
     pub fn index_of(&self, line: usize, col: usize) -> usize {
-        let offset = self.text.line_to_byte(line);
+        let offset = self.text.line_to_byte_idx(line, self.line_type);
         offset + col
     }
 
@@ -156,7 +178,7 @@ pub struct Transaction {
 
 impl Transaction {
     pub fn change(doc: &Rope, changes: impl Iterator<Item = Change>) -> Self {
-        let len = doc.len_bytes();
+        let len = doc.len();
         let mut ops = Vec::new();
         let mut pos = 0;
 

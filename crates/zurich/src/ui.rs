@@ -1,7 +1,7 @@
-use ropey::Rope;
+use sutra_engine::Buffer;
 use zgui::prelude::*;
 
-use crate::{Model, lexeme::Grammar};
+use crate::Model;
 
 style! { ZurichSheet =>
     ":scope {
@@ -33,21 +33,17 @@ pub fn Zurich(
             style:height = height,
             style:flex = flex,
         ) {
-            for line in move || lines(&model.rope()), key = |line: &(usize, String)| line.clone() {
+            for line in move || lines(&model.buf.get_value()), key = |line: &(usize, String)| line.clone() {
                 box(class = "line") { {line.1} }
             }
         }
     }
 }
 
-fn lines(rope: &Rope) -> Vec<(usize, String)> {
-    rope.lines()
-        .map(|line| {
-            let mut text = line.to_string();
-            let trimmed = text.trim_end_matches(['\n', '\r']).len();
-            text.truncate(trimmed);
-            text
-        })
+fn lines(buffer: &Buffer) -> Vec<(usize, String)> {
+    buffer
+        .lines()
+        .map(|line| buffer.trim_line(line).to_string())
         .enumerate()
         .collect()
 }

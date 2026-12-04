@@ -100,14 +100,14 @@ pub fn lex(src: &Rope) -> Vec<(SyntaxKind, RopeSlice<'_>)> {
         if let Some(prev) = cur
             && (prev == SyntaxKind::Newline || prev != kind)
         {
-            out.push((prev, src.byte_slice(start..pos)));
+            out.push((prev, src.slice(start..pos)));
             start = pos;
         }
         cur = Some(kind);
         pos += c.len_utf8();
     }
     if let Some(prev) = cur {
-        out.push((prev, src.byte_slice(start..pos)));
+        out.push((prev, src.slice(start..pos)));
     }
     out
 }
