@@ -1,7 +1,7 @@
 use std::fmt::Debug;
 
 use cstree::{Syntax, syntax::ResolvedNode};
-use ropey::Rope;
+use sutra_engine::ropey::Rope;
 
 pub trait Style: Debug + Copy + Clone + PartialEq {
     fn class(&self) -> &str;

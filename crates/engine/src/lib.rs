@@ -16,22 +16,13 @@ pub struct Buffer {
     pub line_type: LineType,
 }
 
-impl Default for Buffer {
-    fn default() -> Self {
-        Self {
-            text: Default::default(),
-            selection: Default::default(),
-            mode: Default::default(),
-            line_type: LineType::LF_CR,
-        }
-    }
-}
-
 impl Buffer {
-    pub fn new(text: &str) -> Self {
+    pub fn new(text: &str, line_type: LineType) -> Self {
         Buffer {
             text: Rope::from_str(text),
-            ..Default::default()
+            selection: Selection::default(),
+            mode: EditMode::default(),
+            line_type,
         }
     }
 
@@ -105,10 +96,12 @@ impl Buffer {
         count
     }
 
-    pub fn from_rope(text: Rope) -> Self {
+    pub fn from_rope(text: Rope, line_type: LineType) -> Self {
         Buffer {
             text,
-            ..Default::default()
+            line_type,
+            mode: EditMode::default(),
+            selection: Selection::default(),
         }
     }
 

@@ -4904,6 +4904,7 @@ name = "sutra-syntax"
 version = "0.1.0"
 dependencies = [
  "cstree",
+ "ropey",
  "sutra-engine",
  "sutra-zurich",
  "text-size",
@@ -4946,7 +4947,6 @@ name = "sutra-zurich"
 version = "0.1.0"
 dependencies = [
  "cstree",
- "ropey",
  "sutra-engine",
  "text-size",
  "zgui",

@@ -1,5 +1,4 @@
-use ropey::Rope;
-use sutra_engine::{Buffer, Transaction};
+use sutra_engine::{Buffer, Transaction, ropey::Rope};
 use zgui::prelude::*;
 
 use crate::events::Change;
@@ -9,7 +8,6 @@ pub mod lexeme;
 pub mod ui;
 
 pub extern crate cstree;
-pub extern crate ropey;
 
 pub struct Model {
     pub(crate) buf: StoredValue<Buffer>,
@@ -19,9 +17,9 @@ pub struct Model {
 }
 
 impl Model {
-    pub fn new(rope: Rope) -> Self {
+    pub fn new(buffer: Buffer) -> Self {
         Self {
-            buf: StoredValue::new(Buffer::from_rope(rope)),
+            buf: StoredValue::new(buffer),
             on_change: Box::new(|_| {}),
             text_rev: Trigger::new(),
             sel_rev: Trigger::new(),
@@ -41,6 +39,11 @@ impl Model {
         self.buf.with_value(f)
     }
 
+    pub fn with_text<R>(&self, f: impl FnOnce(&Buffer) -> R) -> R {
+        self.text_rev.track();
+        self.buf.with_value(f)
+    }
+
     pub fn apply(&self, tx: &Transaction) {
         self.buf.update_value(|b| b.apply(tx));
         self.text_rev.notify();
@@ -48,6 +51,8 @@ impl Model {
     }
 
     pub fn set_text(&self, rope: Rope) {
-        self.buf.set_value(Buffer::from_rope(rope));
+        self.buf.with_value(|buf| {
+            self.buf.set_value(Buffer::from_rope(rope, buf.line_type));
+        });
     }
 }

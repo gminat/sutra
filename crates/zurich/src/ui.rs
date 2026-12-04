@@ -33,7 +33,7 @@ pub fn Zurich(
             style:height = height,
             style:flex = flex,
         ) {
-            for line in move || lines(&model.buf.get_value()), key = |line: &(usize, String)| line.clone() {
+            for line in move || model.with_text(lines), key = |line: &(usize, String)| line.clone() {
                 box(class = "line") { {line.1} }
             }
         }

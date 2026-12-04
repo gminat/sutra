@@ -7,10 +7,9 @@ use cstree::{
     syntax::{ResolvedNode, SyntaxNode},
 };
 
+use ropey::{Rope, RopeSlice};
 use sutra_engine::{Buffer, EditMode};
-use sutra_zurich::{
-    deco::Decorations, lexeme::Grammar, ropey::{Rope, RopeSlice},
-};
+use sutra_zurich::{deco::Decorations, lexeme::Grammar};
 use text_size::TextRange;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
